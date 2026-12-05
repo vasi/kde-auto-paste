@@ -9,6 +9,7 @@ import uuid
 import dbus
 
 
+APP_ID = "ca.vasilevsky.AutoPaste"
 KEYBOARD_DEVICE = 1
 PERSIST_UNTIL_REVOKED = 2
 
@@ -20,9 +21,9 @@ class KeyboardPortal:
         # Notify the application if the portal ends our keyboard connection.
         self.report_failure = report_failure
         # D-Bus interface for requesting access and sending keyboard input.
-        self.remote_desktop_portal = dbus.Interface(
-            bus.get_object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop"),
-            "org.freedesktop.portal.RemoteDesktop")
+        desktop = bus.get_object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop")
+        self.registry = dbus.Interface(desktop, "org.freedesktop.host.portal.Registry")
+        self.remote_desktop_portal = dbus.Interface(desktop, "org.freedesktop.portal.RemoteDesktop")
         # D-Bus address of the approved connection; None until approval succeeds.
         self.approved_session = None
         # Keys pressed without a matching release; interruption must release them.
@@ -32,6 +33,7 @@ class KeyboardPortal:
         """Obtain keyboard access, reusing the current session or saved approval."""
         if self.approved_session is not None:
             return
+        self._register_app()
         print("Requesting keyboard access (or restoring saved approval)...", flush=True)
         session = await self._create_session()
         self._watch_session_closed(session)
@@ -40,6 +42,14 @@ class KeyboardPortal:
         self._save_approval(approval)
         self.approved_session = session
         print("Keyboard access granted; waiting for the target window.", flush=True)
+
+    def _register_app(self):
+        """Give the portal our desktop ID before the first RemoteDesktop call."""
+        try:
+            self.registry.Register(APP_ID, dbus.Dictionary({}, signature="sv"), signature="sa{sv}")
+        except dbus.DBusException as error:
+            # Older portals can still request keyboard access without a registered app ID.
+            print(f"Could not register {APP_ID} with the desktop portal: {error}", flush=True)
 
     async def _create_session(self):
         """Create a portal connection; this step does not grant permission yet."""

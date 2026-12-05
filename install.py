@@ -3,6 +3,7 @@
 
 import os
 from pathlib import Path
+from shutil import copyfile
 import subprocess
 import sys
 
@@ -26,6 +27,8 @@ def main():
     script_path = Path(__file__).resolve().with_name("auto_paste.py")
     config_dir = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     unit_path = config_dir / "systemd/user/auto-paste.service"
+    data_dir = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    desktop_entry = script_path.with_name("ca.vasilevsky.AutoPaste.desktop")
 
     # Check dependencies with the same Python that will run the service.
     subprocess.run([
@@ -51,6 +54,9 @@ WantedBy=plasma-workspace.target
 """
     unit_path.parent.mkdir(parents=True, exist_ok=True)
     unit_path.write_text(unit)
+    applications_dir = data_dir / "applications"
+    applications_dir.mkdir(parents=True, exist_ok=True)
+    copyfile(desktop_entry, applications_dir / desktop_entry.name)
 
     subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
     subprocess.run(["systemctl", "--user", "enable", "auto-paste.service"], check=True)
