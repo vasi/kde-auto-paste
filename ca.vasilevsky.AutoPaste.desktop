@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=KDE Auto Paste
+Name[zh_CN]=KDE 自动粘贴
+Comment=Automatically paste selections from Klipper and Emojier
+Comment[zh_CN]=自动粘贴从 Klipper 和表情选择器中选中的内容
+Exec=systemctl --user start auto-paste.service
+Icon=edit-paste
+NoDisplay=true

@@ -17,7 +17,7 @@ git clone https://github.com/vasi/kde-auto-paste
 ./kde-auto-paste/install.py
 ```
 
-Then use Klipper or Emojier the way you normally would. The first time it auto-pastes, it will request approval, but it shouldn't need that afterwards.
+Then use Klipper or Emojier the way you normally would. The first automatic paste asks for keyboard access as KDE Auto Paste. If you choose to remember the permission and the portal saves it, later runs reuse that approval.
 
 Requirements:
 
